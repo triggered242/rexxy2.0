@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>rexxy AI ⚡ Ultimate v200 BY BINARY TECH PVL DEVILIC LION( BT.PVL.DL)</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:0;
+    background:#000;
+    color:cyan;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    transition:0.3s;
+}
+
+h1{
+    margin-top:20px;
+    text-shadow:0 0 20px cyan;
+}
+
+.logo{
+    width:130px;
+    border-radius:50%;
+    box-shadow:0 0 30px cyan;
+}
+
+.box{
+    margin:10px;
+    padding:10px;
+    border:1px solid cyan;
+    border-radius:10px;
+    background:rgba(0,255,255,0.05);
+}
+
+#chat{
+    height:430px;
+    overflow-y:auto;
+    margin:10px;
+    padding:10px;
+    text-align:left;
+    border:1px solid cyan;
+    border-radius:10px;
+    background:#050505;
+}
+
+.msg{
+    margin:10px 0;
+    padding:10px;
+    border-bottom:1px dashed #0ff5;
+    white-space:pre-wrap;
+}
+
+.user{
+    color:white;
+}
+
+.ai{
+    color:cyan;
+}
+
+.typing{
+    opacity:0.6;
+    font-style:italic;
+}
+
+input{
+    width:70%;
+    padding:12px;
+    border:none;
+    outline:none;
+    border-radius:10px;
+    background:#111;
+    color:cyan;
+    border:1px solid cyan;
+}
+
+button{
+    padding:12px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    background:cyan;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    box-shadow:0 0 20px cyan;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>rexxy AI ⚡ Ultimate v200</h1>
+
+<img
+class="logo"
+src="https://i.ibb.co/7x3C4m5B/logo.png"
+alt="logo">
+
+<div class="box">
+
+Time :
+<span id="time"></span>
+
+<br>
+
+Date :
+<span id="date"></span>
+
+</div>
+
+<div id="chat"></div>
+
+<input
+id="input"
+placeholder="Ask anything..."
+autocomplete="off">
+
+<br>
+
+<button onclick="send()">Send</button>
+
+<button onclick="clearChat()">Clear</button>
+
+<button onclick="toggleVoice()" id="voiceBtn">
+🔊 Voice OFF
+</button>
+
+<button onclick="startVoice()">
+🎤 Speak
+</button>
+
+<button onclick="toggleTheme()">
+🌗 Theme
+</button>
+
+<script>
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+/* =========================
+   VARIABLES
+========================= */
+
+let voiceEnabled = false;
+let darkMode = true;
+
+let memory =
+JSON.parse(
+localStorage.getItem("rexxy_memory")
+) || {};
+
+/* =========================
+   KNOWLEDGE DATABASE
+========================= */
+
+const knowledgeDB = {
+
+    "taj mahal":
+    "The Taj Mahal is a white marble mausoleum in Agra, India built by Shah Jahan.",
+
+    "modi":
+    "Narendra Modi is the Prime Minister of India.",
+
+    "chatgpt":
+    "ChatGPT is an AI chatbot developed by OpenAI.",
+
+    "html":
+    "HTML is used to create web pages.",
+
+    "css":
+    "CSS styles websites.",
+
+    "javascript":
+    "JavaScript adds interactivity to websites.",
+
+    "ai":
+    "Artificial Intelligence allows machines to think and learn."
+
+};
+
+/* =========================
+   LIVE CLOCK
+========================= */
+
+setInterval(function(){
+
+    document.getElementById("time").innerText =
+    new Date().toLocaleTimeString();
+
+    document.getElementById("date").innerText =
+    new Date().toDateString();
+
+},1000);
+
+/* =========================
+   CHAT FUNCTIONS
+========================= */
+
+function add(who,text,type="ai"){
+
+    let div = document.createElement("div");
+
+    div.className = "msg " + type;
+
+    div.innerHTML =
+    "<b>" + who + ":</b><br>" + text;
+
+    chat.appendChild(div);
+
+    chat.scrollTop = chat.scrollHeight;
+
+    saveChat();
+
+}
+
+function clearChat(){
+
+    chat.innerHTML = "";
+
+    localStorage.removeItem(
+        "rexxy_chat"
+    );
+
+}
+
+function saveChat(){
+
+    localStorage.setItem(
+        "rexxy_chat",
+        chat.innerHTML
+    );
+
+}
+
+function loadChat(){
+
+    let saved =
+    localStorage.getItem(
+        "rexxy_chat"
+    );
+
+    if(saved){
+
+        chat.innerHTML = saved;
+
+    }
+
+}
+
+/* =========================
+   MEMORY
+========================= */
+
+function saveMemory(){
+
+    localStorage.setItem(
+        "rexxy_memory",
+        JSON.stringify(memory)
+    );
+
+}
+
+function searchMemory(q){
+
+    q = q.toLowerCase();
+
+    for(let key in memory){
+
+        if(key.includes(q)){
+
+            return memory[key];
+
+        }
+
+    }
+
+    return null;
+
+}
+
+/* =========================
+   RANDOM FACT
+========================= */
+
+function randomFact(){
+
+    const facts = [
+
+        "⚡ AI can learn patterns.",
+
+        "⚡ HTML was invented by Tim Berners-Lee.",
+
+        "⚡ JavaScript runs in browsers.",
+
+        "⚡ CSS controls website design."
+
+    ];
+
+    return facts[
+        Math.floor(
+            Math.random() * facts.length
+        )
+    ];
+
+}
+
+/* =========================
+   JOKE ENGINE
+========================= */
+
+function jokeAI(){
+
+    const jokes = [
+
+        "😂 Why do programmers hate bugs? Because debugging is difficult.",
+
+        "😂 JavaScript developers love coffee.",
+
+        "😂 AI dreams in binary."
+
+    ];
+
+    return jokes[
+        Math.floor(
+            Math.random() * jokes.length
+        )
+    ];
+
+}
+
+/* =========================
+   VOICE FUNCTIONS
+========================= */
+
+let recognition;
+
+try{
+
+    recognition =
+    new (
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition
+    )();
+
+    recognition.lang = "en-US";
+
+    recognition.onresult = function(e){
+
+        input.value =
+        e.results[0][0].transcript;
+
+        send();
+
+    };
+
+}catch(error){
+
+    console.log(error);
+
+}
+
+function startVoice(){
+
+    if(recognition){
+
+        recognition.start();
+
+    }else{
+
+        alert(
+            "Voice Recognition Not Supported"
+        );
+
+    }
+
+}
+
+function toggleVoice(){
+
+    voiceEnabled = !voiceEnabled;
+
+    document.getElementById("voiceBtn")
+    .innerText =
+
+    voiceEnabled
+    ? "🔊 Voice ON"
+    : "🔊 Voice OFF";
+
+}
+
+function speak(text){
+
+    if(!voiceEnabled) return;
+
+    let utter =
+    new SpeechSynthesisUtterance(text);
+
+    utter.lang = "en-US";
+
+    speechSynthesis.speak(utter);
+
+}
+
+/* =========================
+   THEME
+========================= */
+
+function toggleTheme(){
+
+    darkMode = !darkMode;
+
+    if(darkMode){
+
+        document.body.style.background =
+        "#000";
+
+        document.body.style.color =
+        "cyan";
+
+    }else{
+
+        document.body.style.background =
+        "#fff";
+
+        document.body.style.color =
+        "#000";
+
+    }
+
+}
+
+/* =========================
+   WIKIPEDIA API
+========================= */
+
+async function wikipediaAPI(query){
+
+    try{
+
+        let cleanQuery =
+        query.trim()
+        .replace(/\s+/g,"_");
+
+        let url =
+        "https://en.wikipedia.org/api/rest_v1/page/summary/" +
+        encodeURIComponent(cleanQuery);
+
+        let response =
+        await fetch(url);
+
+        if(!response.ok){
+
+            return "REXXY data not found.";
+
+        }
+
+        let data =
+        await response.json();
+
+        if(data.extract){
+
+            return data.extract;
+
+        }
+
+        return "No  result REXXY AI IS ON LEARNING MODE BOSS.";
+
+    }catch(error){
+
+        return "REXXY ERROR=LANG. Error.";
+
+    }
+
+}
+
+/* =========================
+   DUCKDUCKGO API
+========================= */
+
+async function duckDuckGoAPI(query){
+
+    try{
+
+        let url =
+        "https://api.duckduckgo.com/?q=" +
+        encodeURIComponent(query) +
+        "&format=json&no_redirect=1";
+
+        let response =
+        await fetch(url);
+
+        let data =
+        await response.json();
+
+        if(data.AbstractText){
+
+            return data.AbstractText;
+
+        }
+
+        return "REXXY AI  has no answer LEARNING MODE.";
+
+    }catch(error){
+
+        return "REXXY ERROR=NO API Error.";
+
+    }
+
+}
+
+/* =========================
+   GOOGLE ENGINE
+========================= */
+
+async function googleEngine(query){
+
+    query = query.toLowerCase();
+
+    for(let key in knowledgeDB){
+
+        if(query.includes(key)){
+
+            return knowledgeDB[key];
+
+        }
+
+    }
+
+    return await wikipediaAPI(query);
+
+}
+
+/* =========================
+   GEMINI ENGINE
+========================= */
+
+async function geminiEngine(query){
+
+    query = query.toLowerCase();
+
+    if(query.includes("modi")){
+
+        return "REXXY : Narendra Modi is India's Prime Minister.";
+
+    }
+
+    if(query.includes("taj mahal")){
+
+        return "REXXY AI : Taj Mahal is one of the Seven Wonders of the World.";
+
+    }
+
+    if(query.includes("chatgpt")){
+
+        return "REXXY AI : rexxy is an advanced conversational AI.";
+
+    }
+
+    if(query.includes("ai")){
+
+        return "REXXY AI : AI improves automation and reasoning.";
+
+    }
+
+    return "REXXY : Smart reasoning completed.";
+
+}
+
+/* =========================
+   CHATGPT ENGINE
+========================= */
+
+async function chatgptEngine(query){
+
+    query = query.toLowerCase();
+
+    if(query.includes("modi")){
+
+        return "REXXY AI : Narendra Modi became Prime Minister in 2014.";
+
+    }
+
+    if(query.includes("taj mahal")){
+
+        return "rexxy : The Taj Mahal was built by Shah Jahan.";
+
+    }
+
+    if(query.includes("chatgpt")){
+
+        return "rexxy : ChatGPT was created by OpenAI.";
+
+    }
+
+    if(query.includes("ai")){
+
+        return "rexxy : Artificial Intelligence helps humans solve problems.";
+
+    }
+
+    return "rexxy: Intelligent response generated.";
+
+}
+
+/* =========================
+   MASTER COLLECTOR
+========================= */
+
+async function collectAllData(query){
+
+    add(
+        "SYSTEM",
+        "Searching Wikipedia + DuckDuckGo + Gemini + ChatGPT ⚡",
+        "ai"
+    );
+
+    let googleData =
+    await googleEngine(query);
+
+    let duckData =
+    await duckDuckGoAPI(query);
+
+    let geminiData =
+    await geminiEngine(query);
+
+    let chatgptData =
+    await chatgptEngine(query);
+
+    return `
+
+⚡ rexxy AI Ultimate Result ⚡
+
+📌 REXXY AI:
+${googleData}
+
+rexxy ai:
+${duckData}
+
+🤖 REXXY AI:
+${geminiData}
+
+🧠 REXXY AI:
+${chatgptData}
+
+✅ REXXY AI:
+${googleData}
+
+`;
+
+}
+
+/* =========================
+   MAIN AI BRAIN
+========================= */
+
+async function aiReply(text){
+
+    let t =
+    text.toLowerCase().trim();
+
+    if(t === "hello" || t === "hi"){
+
+        return "Hey ⚡ I am rexxy AI.";
+
+    }
+
+    if(t.includes("your name")){
+
+        return "My name is rexxy AI ⚡";
+
+    }
+
+    if(t.includes("who made you")){
+
+        return "I was made by Aashish Tripathi ⚡ Founder of Binary Tech pvl devilic lion.";
+
+    }
+
+    if(t.includes("time")){
+
+        return new Date()
+        .toLocaleTimeString();
+
+    }
+
+    if(t.includes("date")){
+
+        return new Date()
+        .toDateString();
+
+    }
+
+    if(t.includes("fact")){
+
+        return randomFact();
+
+    }
+
+    if(t.includes("joke")){
+
+        return jokeAI();
+
+    }
+
+    if(t.startsWith("remember ")){
+
+        let data =
+        t.replace(
+            "remember ",
+            ""
+        );
+
+        memory[data] =
+        "Saved ⚡";
+
+        saveMemory();
+
+        return "Memory Saved ⚡";
+
+    }
+
+    let memoryResult =
+    searchMemory(t);
+
+    if(memoryResult){
+
+        return memoryResult;
+
+    }
+
+    if(t.startsWith("calculate ")){
+
+        try{
+
+            let exp =
+            t.replace(
+                "calculate ",
+                ""
+            );
+
+            let result = eval(exp);
+
+            return "Answer : " + result;
+
+        }catch(error){
+
+            return "Calculation Error.";
+
+        }
+
+    }
+
+    if(t.startsWith("youtube ")){
+
+        let q =
+        t.replace(
+            "youtube ",
+            ""
+        );
+
+        window.open(
+            "https://www.youtube.com/results?search_query=" +
+            encodeURIComponent(q)
+        );
+
+        return "Opening YouTube Search ⚡";
+
+    }
+
+    if(t.startsWith("map ")){
+
+        let place =
+        t.replace(
+            "map ",
+            ""
+        );
+
+        window.open(
+            "https://www.google.com/maps/search/" +
+            encodeURIComponent(place)
+        );
+
+        return "Opening Google Maps ⚡";
+
+    }
+
+    return await collectAllData(text);
+
+}
+
+/* =========================
+   SEND MESSAGE
+========================= */
+
+async function send(){
+
+    let text =
+    input.value.trim();
+
+    if(!text) return;
+
+    add(
+        "You",
+        text,
+        "user"
+    );
+
+    input.value = "";
+
+    let typing =
+    document.createElement("div");
+
+    typing.className =
+    "msg typing";
+
+    typing.innerText =
+    "rexxy AI is thinking...";
+
+    chat.appendChild(typing);
+
+    chat.scrollTop =
+    chat.scrollHeight;
+
+    let reply =
+    await aiReply(text);
+
+    typing.remove();
+
+    add(
+        "rexxy AI",
+        reply,
+        "ai"
+    );
+
+    speak(reply);
+
+}
+
+/* =========================
+   ENTER KEY
+========================= */
+
+input.addEventListener(
+"keypress",
+function(e){
+
+    if(e.key === "Enter"){
+
+        send();
+
+    }
+
+});
+
+/* =========================
+   STARTUP
+========================= */
+
+window.onload = function(){
+
+    loadChat();
+
+    add(
+        "SYSTEM",
+        "rexxy AI Ultimate v2.3 ACTIVATED ⚡ BT.PVL.DL",
+        "ai"
+    );
+
+};
+
+</script>
+
+</body>
+</html>
